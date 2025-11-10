@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/intl.dart';
+import 'package:expensetracker/models/expense.dart';
+
+final formatter = DateFormat('MMM d, yyyy');
 
 class NewExpense extends StatefulWidget {
   const NewExpense({super.key});
@@ -14,7 +18,8 @@ class NewExpense extends StatefulWidget {
 class _NewExpense extends State<NewExpense> {
   final TextEditingController _titleFieldController = TextEditingController();
   final TextEditingController _amountFieldController = TextEditingController();
-  final DateTime now = DateTime.now();
+  DateTime? _selectedDate;
+  Category _selectedCategory = Category.travel;
 
   @override
   void dispose() {
@@ -25,13 +30,18 @@ class _NewExpense extends State<NewExpense> {
 
   void saveExpense() {}
 
-  void _presentDatePicker() {
-    showDatePicker(
+  void _presentDatePicker() async {
+    final DateTime now = DateTime.now();
+    final pickedDate = await showDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(now.year - 1, now.month, now.day),
       lastDate: now,
     );
+
+    setState(() {
+      _selectedDate = pickedDate;
+    });
   }
 
   @override
@@ -105,11 +115,13 @@ class _NewExpense extends State<NewExpense> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      "Selected Date",
+                      _selectedDate == null
+                          ? 'No date selected'
+                          : formatter.format(_selectedDate!),
                       style: GoogleFonts.inter(
                         color: Colors.black,
                         fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     IconButton(
@@ -127,6 +139,21 @@ class _NewExpense extends State<NewExpense> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              DropdownButton(
+                value: _selectedCategory,
+                items:
+                    Category.values
+                        .map(
+                          (category) => DropdownMenuItem(
+                            value: category,
+                            child: Text(category.name.toUpperCase()),
+                          ),
+                        )
+                        .toList(),
+                onChanged: (value) {
+                  _selectedCategory = value!;
+                },
+              ),
               TextButton(
                 style: TextButton.styleFrom(),
                 onPressed: () {
