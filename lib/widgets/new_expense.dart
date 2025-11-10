@@ -14,6 +14,7 @@ class NewExpense extends StatefulWidget {
 class _NewExpense extends State<NewExpense> {
   final TextEditingController _titleFieldController = TextEditingController();
   final TextEditingController _amountFieldController = TextEditingController();
+  final DateTime now = DateTime.now();
 
   @override
   void dispose() {
@@ -23,6 +24,15 @@ class _NewExpense extends State<NewExpense> {
   }
 
   void saveExpense() {}
+
+  void _presentDatePicker() {
+    showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(now.year - 1, now.month, now.day),
+      lastDate: now,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,31 +66,60 @@ class _NewExpense extends State<NewExpense> {
             ),
           ),
 
-          TextField(
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-            controller: _amountFieldController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              prefixText: '\$ ',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(
-                  color: const Color.fromARGB(255, 2, 78, 122),
-                  width: 2.0,
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                  controller: _amountFieldController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    prefixText: '\$ ',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: const Color.fromARGB(255, 2, 78, 122),
+                        width: 2.0,
+                      ),
+                    ),
+                    label: Text(
+                      "Amount",
+                      style: GoogleFonts.inter(
+                        color: Colors.black,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              label: Text(
-                "Amount",
-                style: GoogleFonts.inter(
-                  color: Colors.black,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
+
+              const SizedBox(width: 16),
+
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      "Selected Date",
+                      style: GoogleFonts.inter(
+                        color: Colors.black,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _presentDatePicker,
+                      icon: FaIcon(FontAwesomeIcons.calendar),
+                    ),
+                  ],
                 ),
               ),
-            ),
+            ],
           ),
 
           SizedBox(height: 10),
