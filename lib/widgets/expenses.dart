@@ -1,3 +1,4 @@
+import 'package:expensetracker/widgets/chart/chart.dart';
 import 'package:expensetracker/widgets/expenses_list/expenses_list.dart';
 import 'package:expensetracker/widgets/new_expense.dart';
 import 'package:flutter/material.dart';
@@ -37,16 +38,59 @@ class _Expenses extends State<Expenses> {
 
   void _openAddExpenseMenu() {
     showModalBottomSheet(
+      isScrollControlled: true,
       context: context,
       isDismissible: false,
       builder: (ctx) {
-        return NewExpense();
+        return NewExpense(onAddExpense: _addExpense);
       },
+    );
+  }
+
+  void _addExpense(Expense expense) {
+    setState(() {
+      _registeredExpenses.add(expense);
+    });
+  }
+
+  void _removeExpense(Expense expense) {
+    final index = _registeredExpenses.indexOf(expense);
+    setState(() {
+      _registeredExpenses.remove(expense);
+    });
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Expense deleted!"),
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: "Undo",
+          onPressed: () {
+            setState(() {
+              _registeredExpenses.insert(index, expense);
+            });
+          },
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    Widget mainContent = Center(
+      child: Text(
+        "No expenses found. Start adding some!",
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+    );
+
+    if (_registeredExpenses.isNotEmpty) {
+      mainContent = ExpensesList(
+        expenses: _registeredExpenses,
+        onRemoveExpense: _removeExpense,
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         actions: <Widget>[
@@ -71,8 +115,8 @@ class _Expenses extends State<Expenses> {
       ),
       body: Column(
         children: [
-          const Text("Chart"),
-          Expanded(child: ExpensesList(expenses: _registeredExpenses)),
+          Chart(expenses: _registeredExpenses),
+          Expanded(child: mainContent),
         ],
       ),
     );

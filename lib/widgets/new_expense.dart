@@ -7,7 +7,9 @@ import 'package:expensetracker/models/expense.dart';
 final formatter = DateFormat('MMM d, yyyy');
 
 class NewExpense extends StatefulWidget {
-  const NewExpense({super.key});
+  const NewExpense({super.key, required this.onAddExpense});
+
+  final Function(Expense expense) onAddExpense;
 
   @override
   State<NewExpense> createState() {
@@ -20,6 +22,47 @@ class _NewExpense extends State<NewExpense> {
   final TextEditingController _amountFieldController = TextEditingController();
   DateTime? _selectedDate;
   Category _selectedCategory = Category.travel;
+
+  void _submitExpenseData() {
+    // validation check for all fields
+
+    final enteredAmount = double.tryParse(_amountFieldController.text);
+    final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
+
+    if (_titleFieldController.text.trim().isEmpty ||
+        amountIsInvalid ||
+        _selectedDate == null) {
+      showDialog(
+        context: context,
+        builder:
+            (ctx) => AlertDialog(
+              title: const Text('Invalid form input'),
+              content: const Text(
+                'Pleasure make sure a valid title, amount, date and category was entered!',
+              ),
+              actions: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text('Close'),
+                ),
+              ],
+            ),
+      );
+      return;
+    }
+
+    widget.onAddExpense(
+      Expense(
+        title: _titleFieldController.text.trim(),
+        amount: enteredAmount,
+        date: _selectedDate!,
+        category: _selectedCategory,
+      ),
+    );
+    Navigator.pop(context);
+  }
 
   @override
   void dispose() {
@@ -47,14 +90,11 @@ class _NewExpense extends State<NewExpense> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, 48, 16, 16),
       child: Column(
         children: [
           TextField(
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
+            style: Theme.of(context).textTheme.titleMedium,
             controller: _titleFieldController,
             maxLength: 50,
             decoration: InputDecoration(
@@ -67,11 +107,7 @@ class _NewExpense extends State<NewExpense> {
               ),
               label: Text(
                 "Title of expense",
-                style: GoogleFonts.inter(
-                  color: Colors.black,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
           ),
@@ -80,10 +116,7 @@ class _NewExpense extends State<NewExpense> {
             children: [
               Expanded(
                 child: TextField(
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
                   controller: _amountFieldController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -97,11 +130,7 @@ class _NewExpense extends State<NewExpense> {
                     ),
                     label: Text(
                       "Amount",
-                      style: GoogleFonts.inter(
-                        color: Colors.black,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                 ),
@@ -118,11 +147,7 @@ class _NewExpense extends State<NewExpense> {
                       _selectedDate == null
                           ? 'No date selected'
                           : formatter.format(_selectedDate!),
-                      style: GoogleFonts.inter(
-                        color: Colors.black,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     IconButton(
                       onPressed: _presentDatePicker,
@@ -139,6 +164,7 @@ class _NewExpense extends State<NewExpense> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              SizedBox(width: 10),
               DropdownButton(
                 value: _selectedCategory,
                 items:
@@ -151,9 +177,14 @@ class _NewExpense extends State<NewExpense> {
                         )
                         .toList(),
                 onChanged: (value) {
-                  _selectedCategory = value!;
+                  setState(() {
+                    _selectedCategory = value!;
+                  });
                 },
               ),
+
+              const Spacer(),
+
               TextButton(
                 style: TextButton.styleFrom(),
                 onPressed: () {
@@ -161,11 +192,7 @@ class _NewExpense extends State<NewExpense> {
                 },
                 child: Text(
                   "Cancel",
-                  style: GoogleFonts.inter(
-                    color: const Color.fromARGB(255, 2, 78, 122),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
 
@@ -178,11 +205,7 @@ class _NewExpense extends State<NewExpense> {
                     borderRadius: BorderRadius.circular(13),
                   ),
                 ),
-                onPressed: () {
-                  print(_titleFieldController.text);
-                  print(_amountFieldController.text);
-                  // print(_moneyFieldController.text);
-                },
+                onPressed: _submitExpenseData,
                 child: Text(
                   "Save this expense",
                   style: GoogleFonts.inter(
