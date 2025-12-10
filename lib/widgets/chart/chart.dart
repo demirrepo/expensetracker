@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:expensetracker/widgets/chart/chart_bar.dart';
 import 'package:expensetracker/models/expense.dart';
 
