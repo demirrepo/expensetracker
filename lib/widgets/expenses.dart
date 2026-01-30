@@ -38,6 +38,7 @@ class _Expenses extends State<Expenses> {
 
   void _openAddExpenseMenu() {
     showModalBottomSheet(
+      useSafeArea: true,
       isScrollControlled: true,
       context: context,
       isDismissible: false,
